@@ -68,6 +68,30 @@ button.main,.roles button.main{background:var(--jade);color:#fff}
 .code{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .code input{width:150px;font-size:32px;text-align:center;border:2px solid var(--jade);border-radius:14px;background:#fff;padding:6px}
 .err{color:var(--red);font-weight:600;margin-top:12px;min-height:1.5em}
+.view{display:grid;grid-template-columns:minmax(0,1fr);column-gap:14px}
+.vis{grid-area:vis}.side{grid-area:side}.q{grid-area:q}.w{grid-area:w}
+.teach{grid-template-areas:"vis" "q" "side" "w"}
+.learn{grid-template-areas:"vis" "side" "q" "w"}
+@media(min-width:660px){
+ .teach{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"vis vis" "q side" "w w"}
+ .teach.talk{grid-template-areas:"vis vis" "q q" "side side" "w w"}
+ .talk .q,.teach.talk .side{column-count:2;column-gap:14px}
+ .learn .q{column-count:1}
+ .talk .q .box,.talk .side .box{break-inside:avoid}
+}
+/* горизонтальный планшет и компьютер: слева картинка и роль, справа вопросы */
+@media(min-width:900px) and (orientation:landscape){
+ main{max-width:1320px;padding-top:12px}
+ .bar{margin-bottom:12px}
+ .view,.teach.talk{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;grid-template-areas:"vis q" "side q" "w q"}
+ .teach.talk .q,.teach.talk .side{column-count:1}
+ .stage{padding:12px 12px 10px}.shelf{gap:8px;margin-bottom:6px}
+ .good{min-width:84px;padding:6px 6px 4px}.good .e{font-size:48px}.good svg{width:56px;height:56px}.good .zh{font-size:22px}.good b{font-size:19px}
+ .actor .e{font-size:84px}.props{font-size:60px}
+ .box{padding:16px 18px}.top .t h2{font-size:27px}.num b{font-size:36px}
+ .topics{grid-template-columns:repeat(4,minmax(0,1fr))}
+ h1{margin-top:3vh}
+}
 @media(max-width:560px){
  .top{flex-wrap:wrap;gap:12px}
  .top .t{flex-basis:60%}
@@ -135,18 +159,20 @@ function draw(){
     <div class="topics">${D.map(t=>`<button data-t="${t.u}" aria-pressed="${sel.has(t.u)}"><span class="e">${t.e}</span>${t.t}</button>`).join('')}</div>
     <div class="bar">${K.map(([k,n])=>`<button data-k="${k}" aria-pressed="${kind==k}">${n}</button>`).join('')}<span class="grow"></span>${sel.size?'<button data-a="clear">Сбросить темы</button>':''}<button class="main" data-a="next">🎲 Начать</button></div>`;return}
   const c=card,t=c.topic,T=role=='t';
-  let h=`<div class="bar"><button data-a="back">← ${T?'Темы':'Номер'}</button><span class="grow"></span>${T?`<button data-a="py" aria-pressed="${py}">Пиньинь</button><button data-a="ru" aria-pressed="${ru}">Перевод</button>`:''}${T?'<button class="main" data-a="next">🎲 Следующая</button>':''}</div>
-  ${stage(c)}<div class="box top"><div class="t"><h2>${c.t}</h2><p class="soft">${c.p||'Свободный разговор: отвечайте полными фразами и спрашивайте в ответ.'}</p></div><div class="num">${T?'Номер ученику':'Карточка'}<b>${c.id}</b>${T?'<span class="sayit">Произнесите на китайском</span>':''}</div></div>`;
-  const words=`<div class="box"><h3>${T?'Полезные слова':'Слова темы: вспомни сам'}</h3>${T?'':'<p class="soft role">Совсем забыл — нажми на слово, появится пиньинь.</p>'}<div class="words">${phs(t.w)}</div></div>`;
-  const who=(k,n,me)=>`<div class="box ${me?'me':''}"><h3>${n}: ${c[k].n}</h3><p class="role">${c[k].d}</p>${phs(c['F'+k])}</div>`;
+  const box=(n,html,cls='')=>`<div class="box ${cls}"><h3>${n}</h3>${html}</div>`;
+  const words=box(T?'Полезные слова':'Слова темы: вспомни сам',`${T?'':'<p class="soft role">Совсем забыл — нажми на слово, появится пиньинь.</p>'}<div class="words">${phs(t.w)}</div>`);
+  const who=(k,n)=>box(n+': '+c[k].n,`<p class="role">${c[k].d}</p>${phs(c['F'+k])}`);
+  let q='',side='';
   if(c.k=='scene'){
-    h+=T?`<div class="cols"><div class="box me"><h3>Спросите ученика</h3>${phs(c.q)}</div><div class="stack">${who('B','Ваша роль')}<div class="box twist"><h3>Неожиданный поворот (ученик не видит)</h3><p>${c.x}</p></div>${who('A','Роль ученика')}</div></div>`:`<div class="box me"><h3>Твоя роль: ${c.A.n}</h3><p>${c.A.d}</p></div>`+hints([...c.FA.map(x=>x.r),...c.h]);
-    h+=words;
+    q=T?box('Спросите ученика',phs(c.q),'me'):hints([...c.FA.map(x=>x.r),...c.h]);
+    side=T?who('B','Ваша роль')+box('Неожиданный поворот (ученик не видит)',`<p>${c.x}</p>`,'twist')+who('A','Роль ученика'):box('Твоя роль: '+c.A.n,`<p>${c.A.d}</p>`,'me');
   }else{
-    const q=['Для начала','Подробнее','Поспорить и пофантазировать'].map((n,i)=>`<div class="box me"><h3>${n}</h3>${phs(c.q.slice(i*6,i*6+6))}</div>`).join(''),s=`<div class="box"><h3>Начало фразы</h3>${phs(t.s)}</div>`;
-    h+=T?`<div class="cols">${q}<div class="stack">${s}<div class="box"><h3>Чтобы разговор не затих</h3>${phs(MORE)}</div></div></div>${words}`
-        :hints([...t.s.map(x=>x.r),...TALK])+words;
+    q=T?['Для начала','Подробнее','Поспорить и пофантазировать'].map((n,i)=>box(n,phs(c.q.slice(i*6,i*6+6)),'me')).join(''):hints([...t.s.map(x=>x.r),...TALK]);
+    side=T?box('Начало фразы',phs(t.s))+box('Чтобы разговор не затих',phs(MORE)):'';
   }
+  const h=`<div class="bar"><button data-a="back">← ${T?'Темы':'Номер'}</button><span class="grow"></span>${T?`<button data-a="py" aria-pressed="${py}">Пиньинь</button><button data-a="ru" aria-pressed="${ru}">Перевод</button><button class="main" data-a="next">🎲 Следующая</button>`:''}</div>
+  <div class="view ${T?'teach':'learn'} ${c.k}"><div class="vis">${stage(c)}<div class="box top"><div class="t"><h2>${c.t}</h2><p class="soft">${c.p||'Свободный разговор: отвечайте полными фразами и спрашивайте в ответ.'}</p></div><div class="num">${T?'Номер ученику':'Карточка'}<b>${c.id}</b>${T?'<span class="sayit">Произнесите на китайском</span>':''}</div></div></div>
+  <div class="side">${side}</div><div class="q">${q}</div><div class="w">${words}</div></div>`;
   m.innerHTML=h;
 }
 m.onclick=e=>{
