@@ -152,7 +152,7 @@ function next(){
 function draw(){
   document.body.className=role=='s'?'stu':(py?'':'nopy ')+(ru?'':'noru');
   if(!role){m.innerHTML=`<h1>说吧！ Поговорим</h1><p class="soft">Вопросы и сценки по пройденному учебнику.</p><div class="roles"><button class="main" data-r="t"><span class="e">🧑‍🏫</span><b lang="zh-CN">老师</b><span>Выбирает тему, видит вопросы и подсказки</span></button><button data-r="s"><span class="e">🧑‍🎓</span><b lang="zh-CN">学生</b><span>Вводит номер карточки и видит свою роль</span></button></div>`;return}
-  if(!card&&role=='s'){m.innerHTML=`<div class="bar"><button data-a="home">← Выбор роли</button></div><h2>Какой номер назвал учитель?</h2><form class="code"><input inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Номер карточки"><button class="main">Открыть</button></form><p class="err" role="alert"></p>`;return}
+  if(!card&&role=='s'){m.innerHTML=`<div class="bar"><button data-a="home">← Выбор роли</button></div><h2 lang="zh-CN">老师说的是几号？</h2><form class="code"><input inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Номер карточки"><button class="main">Открыть</button></form><p class="err" role="alert"></p>`;return}
   if(!card){
     const K=[['all','Всё'],['scene','Сценки'],['talk','Вопросы']];
     m.innerHTML=`<div class="bar"><button data-a="home">← Выбор роли</button></div><h2>О чём поговорим?</h2><p class="soft">Выберите одну тему или несколько. Если не выбирать, будет микс из всех.</p>
