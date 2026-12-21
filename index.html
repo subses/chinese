@@ -32,6 +32,8 @@ button.main,.roles button.main{background:var(--jade);color:#fff}
 .top .t{flex:1;min-width:0}
 .num{text-align:center;background:var(--sun);border-radius:16px;padding:8px 18px}
 .num b{display:block;font-size:44px;line-height:1.1}
+.sayit{display:block;max-width:150px;margin:auto;font-weight:600;line-height:1.2}
+.roles b{font-size:44px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}
 .cols .box{margin:0}
 .cols .stack{display:grid;gap:14px;align-content:start}
@@ -70,7 +72,7 @@ button.main,.roles button.main{background:var(--jade);color:#fff}
  .top{flex-wrap:wrap;gap:12px}
  .top .t{flex-basis:60%}
  .num{width:100%;display:flex;gap:12px;align-items:center;justify-content:center}
- .num b{font-size:34px}
+ .num{flex-wrap:wrap}.num b{font-size:34px}.sayit{max-width:none;width:100%;margin:0}
  .box{padding:16px}
  .bar button{padding:10px 13px}
  .stage{padding:14px 8px 12px}.shelf{gap:8px}
@@ -97,7 +99,7 @@ const CLOTH={tee:'M30 12 8 26l9 19 11-6v49h44V39l11 6 9-19-22-14c-5 9-35 9-40 0z
 const pic=e=>{const[a,c]=e.split(':');return CLOTH[a]?`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${CLOTH[a]}" fill="${c}" stroke="#17302a" stroke-width="3" stroke-linejoin="round"/></svg>`:`<div class="e">${e}</div>`};
 function stage(c){
   const v=c.v||{bg:'class',s:'🧑‍🎓',t:'🧑‍🏫',p:c.e},b=BG[v.bg];
-  return `<div class="stage" style="--w:${b[0]};--f:${b[1]}">${c.i?`<div class="shelf">${c.i.map(x=>`<div class="good">${pic(x.e)}${zh(x.z)}${x.n?`<b>${x.n} ¥</b>`:''}</div>`).join('')}</div>`:''}<div class="cast"><div class="actor"><div class="e">${v.s}</div><span>Ученик</span></div><div class="props">${(v.p||'').split(' ').map(x=>`<div>${x}</div>`).join('')}</div><div class="actor"><div class="e">${v.t}</div><span>Учитель</span></div></div></div>`;
+  return `<div class="stage" style="--w:${b[0]};--f:${b[1]}">${c.i?`<div class="shelf">${c.i.map(x=>`<div class="good">${pic(x.e)}${zh(x.z)}${x.n?`<b>${x.n} ¥</b>`:''}</div>`).join('')}</div>`:''}<div class="cast"><div class="actor"><div class="e">${v.s}</div><span lang="zh-CN">学生</span></div><div class="props">${(v.p||'').split(' ').map(x=>`<div>${x}</div>`).join('')}</div><div class="actor"><div class="e">${v.t}</div><span lang="zh-CN">老师</span></div></div></div>`;
 }
 
 // произношение по нажатию на фразу, если на устройстве есть китайский голос
@@ -125,7 +127,7 @@ function next(){
 }
 function draw(){
   document.body.className=role=='s'?'stu':(py?'':'nopy ')+(ru?'':'noru');
-  if(!role){m.innerHTML=`<h1>说吧！ Поговорим</h1><p class="soft">Вопросы и сценки по пройденному учебнику.</p><div class="roles"><button class="main" data-r="t"><span class="e">🧑‍🏫</span>Учитель<span>Выбирает тему, видит вопросы и подсказки</span></button><button data-r="s"><span class="e">🧑‍🎓</span>Ученик<span>Вводит номер карточки и видит свою роль</span></button></div>`;return}
+  if(!role){m.innerHTML=`<h1>说吧！ Поговорим</h1><p class="soft">Вопросы и сценки по пройденному учебнику.</p><div class="roles"><button class="main" data-r="t"><span class="e">🧑‍🏫</span><b lang="zh-CN">老师</b><span>Выбирает тему, видит вопросы и подсказки</span></button><button data-r="s"><span class="e">🧑‍🎓</span><b lang="zh-CN">学生</b><span>Вводит номер карточки и видит свою роль</span></button></div>`;return}
   if(!card&&role=='s'){m.innerHTML=`<div class="bar"><button data-a="home">← Выбор роли</button></div><h2>Какой номер назвал учитель?</h2><form class="code"><input inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Номер карточки"><button class="main">Открыть</button></form><p class="err" role="alert"></p>`;return}
   if(!card){
     const K=[['all','Всё'],['scene','Сценки'],['talk','Вопросы']];
@@ -134,7 +136,7 @@ function draw(){
     <div class="bar">${K.map(([k,n])=>`<button data-k="${k}" aria-pressed="${kind==k}">${n}</button>`).join('')}<span class="grow"></span>${sel.size?'<button data-a="clear">Сбросить темы</button>':''}<button class="main" data-a="next">🎲 Начать</button></div>`;return}
   const c=card,t=c.topic,T=role=='t';
   let h=`<div class="bar"><button data-a="back">← ${T?'Темы':'Номер'}</button><span class="grow"></span>${T?`<button data-a="py" aria-pressed="${py}">Пиньинь</button><button data-a="ru" aria-pressed="${ru}">Перевод</button>`:''}${T?'<button class="main" data-a="next">🎲 Следующая</button>':''}</div>
-  ${stage(c)}<div class="box top"><div class="t"><h2>${c.t}</h2><p class="soft">${c.p||'Свободный разговор: отвечайте полными фразами и спрашивайте в ответ.'}</p></div><div class="num">${T?'Номер ученику':'Карточка'}<b>${c.id}</b></div></div>`;
+  ${stage(c)}<div class="box top"><div class="t"><h2>${c.t}</h2><p class="soft">${c.p||'Свободный разговор: отвечайте полными фразами и спрашивайте в ответ.'}</p></div><div class="num">${T?'Номер ученику':'Карточка'}<b>${c.id}</b>${T?'<span class="sayit">Произнесите на китайском</span>':''}</div></div>`;
   const words=`<div class="box"><h3>${T?'Полезные слова':'Слова темы: вспомни сам'}</h3>${T?'':'<p class="soft role">Совсем забыл — нажми на слово, появится пиньинь.</p>'}<div class="words">${phs(t.w)}</div></div>`;
   const who=(k,n,me)=>`<div class="box ${me?'me':''}"><h3>${n}: ${c[k].n}</h3><p class="role">${c[k].d}</p>${phs(c['F'+k])}</div>`;
   if(c.k=='scene'){
